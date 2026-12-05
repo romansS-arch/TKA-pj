@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TKA Simulasi Kelas 6A - PJOK</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef3f9;
+ color:#182338;
+}
+header{
+ background:#174b91;
+ color:white;
+ padding:22px 15px;
+ text-align:center;
+}
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0}
+.container{
+ max-width:850px;
+ margin:20px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ border-radius:14px;
+ padding:20px;
+ box-shadow:0 3px 12px #00000012;
+ margin-bottom:15px;
+}
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ccd5e2;
+ border-radius:8px;
+ font-size:16px;
+ margin:10px 0;
+}
+button{
+ border:0;
+ border-radius:8px;
+ padding:12px 17px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.primary{background:#1764c0;color:white}
+.secondary{background:#e4edf9;color:#174b91}
+.danger{background:#d93636;color:white}
+button:disabled{opacity:.4}
+.hidden{display:none!important}
+.top-info{
+ display:flex;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-bottom:15px;
+}
+.timer{
+ background:#fff1e7;
+ color:#c34c12;
+ padding:10px 14px;
+ border-radius:8px;
+ font-weight:bold;
+}
+.progress{
+ height:9px;
+ background:#e5eaf0;
+ border-radius:20px;
+ overflow:hidden;
+ margin:12px 0;
+}
+.progress div{
+ height:100%;
+ width:0;
+ background:#1b9b65;
+}
+.question-number{color:#1764c0;font-weight:bold}
+.question{
+ font-size:19px;
+ line-height:1.5;
+ font-weight:bold;
+ margin:15px 0;
+}
+.option{
+ display:block;
+ border:1px solid #d7dfeb;
+ padding:13px;
+ margin:9px 0;
+ border-radius:9px;
+ cursor:pointer;
+}
+.option:hover{background:#f0f6ff}
+.option input{width:auto;margin-right:9px}
+.nav{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ margin-top:15px;
+}
+.nav button{
+ width:39px;
+ height:39px;
+ padding:0;
+ background:#e7edf5;
+}
+.nav button.answered{background:#c9ead8;color:#12653c}
+.nav button.active{background:#1764c0;color:white}
+.actions{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ margin-top:20px;
+}
+.actions button{flex:1}
+.score{
+ font-size:55px;
+ color:#1764c0;
+ font-weight:bold;
+ text-align:center;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin:20px 0;
+}
+.stat{
+ background:#f1f5fa;
+ border-radius:10px;
+ padding:15px 8px;
+ text-align:center;
+}
+.stat strong{display:block;font-size:25px}
+.correct{color:#16844d}
+.wrong{color:#d43b3b}
+.empty{color:#c47a12}
+.explanation{
+ background:#f3f7fc;
+ border-left:4px solid #1764c0;
+ padding:12px;
+ margin:10px 0;
+ border-radius:5px;
+}
+@media(max-width:500px){
+ .stats{grid-template-columns:1fr 1fr}
+ .question{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SIMULASI TKA KELAS 6A</h1>
+<p>UJIAN PJOK - Pendidikan Jasmani, Olahraga, dan Kesehatan</p>
+</header>
+
+<div class="container">
+
+<section id="start" class="card">
+<h2>Identitas Peserta</h2>
+<label>Nama lengkap:</label>
+<input id="name" placeholder="Masukkan nama kamu">
+<label>Kelas:</label>
+<input id="className" value="6A">
+<p><b>Petunjuk pengerjaan:</b></p>
+<ul>
+<li>Jumlah soal: 30 pilihan ganda.</li>
+<li>Waktu pengerjaan: 60 menit.</li>
+<li>Pilih satu jawaban yang paling tepat.</li>
+<li>Tekan tombol Kumpulkan Hasil untuk melihat nilai.</li>
+</ul>
+<button class="primary" onclick="startExam()">MULAI SIMULASI</button>
+</section>
+
+<section id="exam" class="hidden">
+<div class="top-info">
+<div><b id="participant"></b><br><small>Kelas 6A - PJOK</small></div>
+<div class="timer">⏱ <span id="timer">60:00</span></div>
+</div>
+
+<div class="card">
+<div class="top-info">
+<span class="question-number" id="questionNumber">Soal 1 dari 30</span>
+<span id="answeredCount">Terjawab: 0/30</span>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="question" id="questionText"></div>
+<div id="options"></div>
+
+<div class="actions">
+<button class="secondary" onclick="previousQuestion()">SEBELUMNYA</button>
+<button class="primary" onclick="nextQuestion()">BERIKUTNYA</button>
+</div>
+</div>
+
+<div class="card">
+<b>Navigasi Soal</b>
+<div class="nav" id="navigation"></div>
+<p><small>Hijau = sudah dijawab, biru = soal aktif.</small></p>
+<button class="danger" style="width:100%" onclick="submitExam(false)">KUMPULKAN HASIL</button>
+</div>
+</section>
+
+<section id="result" class="hidden">
+<div class="card">
+<h2 style="text-align:center">HASIL PENILAIAN</h2>
+<p style="text-align:center">Nilai akhir kamu:</p>
+<div class="score" id="score">0</div>
+<p style="text-align:center" id="message"></p>
+
+<div class="stats">
+<div class="stat">
+<strong class="correct" id="correctResult">0</strong>
+Benar
+</div>
+<div class="stat">
+<strong class="wrong" id="wrongResult">0</strong>
+Salah
+</div>
+<div class="stat">
+<strong class="empty" id="emptyResult">0</strong>
+Kosong
+</div>
+</div>
+
+<p><b>Nama:</b> <span id="resultName"></span></p>
+<p><b>Kelas:</b> <span id="resultClass"></span></p>
+<p><b>Persentase:</b> <span id="percentage"></span></p>
+<button class="primary" onclick="showReview()" style="width:100%">LIHAT PEMBAHASAN</button>
+<button class="secondary" onclick="location.reload()" style="width:100%;margin-top:10px">ULANGI SIMULASI</button>
+</div>
+</section>
+
+<section id="review" class="hidden">
+<div class="card">
+<h2>Pembahasan Jawaban</h2>
+<div id="reviewContent"></div>
+<button class="primary" onclick="backToResult()">KEMBALI KE HASIL</button>
+</div>
+</section>
+
+</div>
+
+<script>
+const data = [
+["Gerakan berpindah tempat dalam aktivitas olahraga disebut gerak ....",["Lokomotor","Nonlokomotor","Manipulatif","Diam"],0,"Gerak lokomotor adalah gerakan yang menyebabkan tubuh berpindah tempat."],
+["Contoh gerak nonlokomotor adalah ....",["Berlari","Melompat jauh","Membungkukkan badan","Berjalan"],2,"Membungkukkan badan merupakan gerakan tanpa berpindah tempat."],
+["Gerakan melempar dan menangkap bola termasuk gerak ....",["Lokomotor","Manipulatif","Nonlokomotor","Pasif"],1,"Gerak manipulatif melibatkan penguasaan benda atau alat."],
+["Jumlah pemain sepak bola dalam satu tim di lapangan adalah ....",["5 orang","6 orang","10 orang","11 orang"],3,"Satu tim sepak bola terdiri dari 11 pemain di lapangan."],
+["Tujuan utama permainan sepak bola adalah ....",["Memasukkan bola ke gawang lawan","Memegang bola","Melempar bola keluar","Menghindari bola"],0,"Tujuan permainan sepak bola adalah mencetak gol ke gawang lawan."],
+["Teknik menggiring bola dalam sepak bola disebut ....",["Passing","Dribbling","Shooting","Heading"],1,"Dribbling adalah teknik menggiring bola."],
+["Dalam bola voli, pukulan pertama untuk memulai permainan disebut ....",["Smash","Blocking","Servis","Passing"],2,"Servis digunakan untuk memulai permainan bola voli."],
+["Jumlah pemain bola voli dalam satu regu di lapangan adalah ....",["5 orang","6 orang","7 orang","11 orang"],1,"Setiap regu bola voli terdiri dari enam pemain."],
+["Teknik menerima bola menggunakan kedua lengan bagian bawah disebut ....",["Passing bawah","Smash","Servis atas","Blocking"],0,"Passing bawah digunakan untuk menerima bola dengan kedua lengan bawah."],
+["Pukulan keras dan menukik dalam permainan bola voli disebut ....",["Servis","Passing","Smash","Dribbling"],2,"Smash adalah pukulan menyerang yang keras dan menukik."],
+["Jumlah pemain bola basket dalam satu tim di lapangan adalah ....",["4 orang","5 orang","6 orang","7 orang"],1,"Permainan bola basket dimainkan oleh lima pemain setiap tim di lapangan."],
+["Gerakan memantulkan bola ke lantai dalam bola basket disebut ....",["Shooting","Passing","Dribbling","Blocking"],2,"Dribbling adalah teknik memantulkan bola sambil bergerak."],
+["Tujuan melakukan shooting dalam bola basket adalah ....",["Mengoper bola","Memasukkan bola ke ring","Menghentikan permainan","Menggiring bola"],1,"Shooting merupakan usaha memasukkan bola ke dalam ring."],
+["Start yang biasa digunakan dalam lari jarak pendek adalah ....",["Start berdiri","Start jongkok","Start melayang","Start duduk"],1,"Lari jarak pendek menggunakan start jongkok."],
+["Kemampuan tubuh melakukan aktivitas dalam waktu lama disebut ....",["Daya tahan","Kelentukan","Keseimbangan","Kecepatan"],0,"Daya tahan adalah kemampuan tubuh melakukan aktivitas dalam waktu lama."],
+["Latihan push-up terutama melatih kekuatan otot ....",["Lengan dan dada","Kaki","Leher","Jari kaki"],0,"Push-up melatih otot lengan, dada, dan bahu."],
+["Latihan sit-up berguna untuk melatih otot ....",["Perut","Betis","Punggung kaki","Pergelangan tangan"],0,"Sit-up terutama melatih otot perut."],
+["Kemampuan persendian bergerak dengan luas disebut ....",["Kecepatan","Kelentukan","Kekuatan","Daya ledak"],1,"Kelentukan adalah kemampuan persendian bergerak secara luas."],
+["Sebelum berolahraga sebaiknya melakukan ....",["Pendinginan","Pemanasan","Tidur","Makan berlebihan"],1,"Pemanasan membantu mempersiapkan tubuh sebelum berolahraga."],
+["Setelah selesai berolahraga sebaiknya melakukan ....",["Pendinginan","Sprint","Lompat tinggi","Latihan berat"],0,"Pendinginan membantu tubuh kembali ke kondisi istirahat secara bertahap."],
+["Makanan yang menjadi sumber energi utama bagi tubuh adalah ....",["Karbohidrat","Vitamin","Air","Mineral"],0,"Karbohidrat merupakan sumber energi utama tubuh."],
+["Contoh makanan sumber protein adalah ....",["Nasi","Telur","Gula","Minyak"],1,"Telur merupakan salah satu sumber protein."],
+["Salah satu manfaat olahraga secara teratur adalah ....",["Membuat tubuh mudah sakit","Menjaga kebugaran tubuh","Mengurangi kekuatan otot","Membuat malas bergerak"],1,"Olahraga teratur membantu menjaga kebugaran dan kesehatan."],
+["Ketika mengalami cedera saat olahraga, tindakan tepat adalah ....",["Memaksakan diri","Mengabaikan rasa sakit","Berhenti dan meminta pertolongan","Terus bermain"],2,"Hentikan aktivitas dan minta bantuan ketika mengalami cedera."],
+["Menjaga kebersihan tubuh dapat dilakukan dengan ....",["Jarang mandi","Mencuci tangan","Memakai pakaian kotor","Tidak menyikat gigi"],1,"Mencuci tangan membantu menjaga kebersihan dan mencegah penyebaran kuman."],
+["Alat yang digunakan dalam permainan bulu tangkis untuk memukul kok adalah ....",["Tongkat","Raket","Pemukul kayu","Bola"],1,"Raket digunakan untuk memukul kok dalam bulu tangkis."],
+["Benda yang dipukul dalam permainan bulu tangkis disebut ....",["Bola","Kok","Cakram","Peluru"],1,"Benda yang digunakan dalam bulu tangkis disebut kok atau shuttlecock."],
+["Dalam renang gaya bebas, posisi tubuh umumnya adalah ....",["Telentang","Telungkup","Duduk","Berdiri"],1,"Renang gaya bebas dilakukan dengan posisi tubuh telungkup di permukaan air."],
+["Gerakan mengambil napas dalam renang gaya bebas dilakukan dengan ....",["Mengangkat kedua kaki","Memutar kepala ke samping","Menundukkan kepala terus","Mengangkat kedua tangan"],1,"Perenang memutar kepala ke samping untuk mengambil napas."],
+["Sikap sportif dalam pertandingan ditunjukkan dengan ....",["Mengejek lawan","Tidak menerima kekalahan","Menghormati lawan dan wasit","Melanggar aturan"],2,"Sportivitas berarti menghormati lawan, wasit, dan aturan permainan."]
+];
+
+let answers = Array(data.length).fill(null);
+let current = 0;
+let remaining = 60 * 60;
+let clock = null;
+let ended = false;
+let participantName = "";
+let participantClass = "";
+
+function startExam(){
+ participantName = document.getElementById("name").value.trim();
+ participantClass = document.getElementById("className").value.trim();
+
+ if(!participantName){
+  alert("Masukkan nama terlebih dahulu!");
+  return;
+ }
+
+ document.getElementById("start").classList.add("hidden");
+ document.getElementById("exam").classList.remove("hidden");
+ document.getElementById("participant").textContent = participantName;
+ renderNavigation();
+ renderQuestion();
+ updateTimer();
+ clock = setInterval(()=>{
+  remaining--;
+  updateTimer();
+  if(remaining <= 0){
+   submitExam(true);
+  }
+ },1000);
+}
+
+function updateTimer(){
+ let min = Math.floor(remaining/60);
+ let sec = remaining%60;
+ document.getElementById("timer").textContent =
+ String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+}
+
+function renderQuestion(){
+ const q = data[current];
+ document.getElementById("questionNumber").textContent =
+ "Soal "+(current+1)+" dari "+data.length;
+ document.getElementById("questionText").textContent = q[0];
+
+ const options = document.getElementById("options");
+ options.innerHTML = "";
+
+ q[1].forEach((option,index)=>{
+  const label = document.createElement("label");
+  label.className = "option";
+
+  const radio = document.createElement("input");
+  radio.type = "radio";
+  radio.name = "answer";
+  radio.value = index;
+  radio.checked = answers[current] === index;
+
+  radio.addEventListener("change",()=>{
+   answers[current] = index;
+   renderNavigation();
+   updateProgress();
+  });
+
+  label.appendChild(radio);
+  label.appendChild(document.createTextNode(
+   " "+String.fromCharCode(65+index)+". "+option
+  ));
+  options.appendChild(label);
+ });
+
+ renderNavigation();
+ updateProgress();
+}
+
+function renderNavigation(){
+ const nav = document.getElementById("navigation");
+ nav.innerHTML = "";
+
+ data.forEach((q,index)=>{
+  const btn = document.createElement("button");
+  btn.textContent = index+1;
+  if(answers[index] !== null) btn.classList.add("answered");
+  if(index === current) btn.classList.add("active");
+
+  btn.onclick = ()=>{
+   current = index;
+   renderQuestion();
+  };
+  nav.appendChild(btn);
+ });
+}
+
+function updateProgress(){
+ const count = answers.filter(a=>a !== null).length;
+ document.getElementById("answeredCount").textContent =
+ "Terjawab: "+count+"/"+data.length;
+ document.getElementById("progressBar").style.width =
+ (count/data.length*100)+"%";
+}
+
+function nextQuestion(){
+ if(current < data.length-1){
+  current++;
+  renderQuestion();
+ }
+}
+
+function previousQuestion(){
+ if(current > 0){
+  current--;
+  renderQuestion();
+ }
+}
+
+function submitExam(autoSubmit){
+ if(ended) return;
+
+ const kosong = answers.filter(a=>a === null).length;
+
+ if(!autoSubmit){
+  if(!confirm("Kumpulkan jawaban dan lihat hasil penilaian?")){
+   return;
+  }
+ }
+
+ ended = true;
+
+ if(clock !== null){
+  clearInterval(clock);
+  clock = null;
+ }
+
+ let benar = 0;
+ let salah = 0;
+
+ for(let i=0;i<data.length;i++){
+  if(answers[i] === data[i][2]){
+   benar++;
+  }else if(answers[i] !== null){
+   salah++;
+  }
+ }
+
+ const nilai = Math.round(benar/data.length*100);
+
+ document.getElementById("exam").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("review").classList.add("hidden");
+
+ document.getElementById("score").textContent = nilai;
+ document.getElementById("correctResult").textContent = benar;
+ document.getElementById("wrongResult").textContent = salah;
+ document.getElementById("emptyResult").textContent = kosong;
+ document.getElementById("percentage").textContent = nilai+"%";
+ document.getElementById("resultName").textContent = participantName;
+ document.getElementById("resultClass").textContent = participantClass;
+
+ document.getElementById("message").textContent =
+ nilai>=90 ? "LUAR BIASA!" :
+ nilai>=80 ? "HEBAT!" :
+ nilai>=70 ? "BAGUS!" :
+ "TETAP SEMANGAT, TERUS BELAJAR!";
+
+ window.scrollTo(0,0);
+}
+
+function showReview(){
+ const content = document.getElementById("reviewContent");
+ content.innerHTML = "";
+
+ data.forEach((q,index)=>{
+  const box = document.createElement("div");
+  box.className = "explanation";
+
+  const title = document.createElement("b");
+  title.textContent = "Soal "+(index+1)+": "+q[0];
+  box.appendChild(title);
+
+  const answer = document.createElement("p");
+  answer.textContent = "Jawaban benar: "+
+   String.fromCharCode(65+q[2])+". "+q[1][q[2]];
+  box.appendChild(answer);
+
+  const status = document.createElement("p");
+  if(answers[index] === q[2]){
+   status.textContent = "Status: BENAR";
+   status.className = "correct";
+  }else if(answers[index] === null){
+   status.textContent = "Status: TIDAK DIJAWAB";
+   status.className = "empty";
+  }else{
+   status.textContent = "Jawaban kamu: "+
+    String.fromCharCode(65+answers[index])+". "+q[1][answers[index]]+
+    " (SALAH)";
+   status.className = "wrong";
+  }
+  box.appendChild(status);
+
+  const explanation = document.createElement("p");
+  explanation.textContent = "Pembahasan: "+q[3];
+  box.appendChild(explanation);
+
+  content.appendChild(box);
+ });
+
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("review").classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+
+function backToResult(){
+ document.getElementById("review").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
